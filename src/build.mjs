@@ -1,19 +1,21 @@
 // Writes every page. Run: node src/build.mjs            (site, into the main folder)
 //                       or: node src/build.mjs --preview DIR (all pages in one file)
 import { writeFileSync, mkdirSync, cpSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = process.argv.indexOf('--preview'), PRE = at > 0 && process.argv[at + 1];
 
 const TEL = '727-275-0409', E164 = '+17272750409', MAIL = ''; // set to info@tampabayproflooring.com once that mailbox works
-// The live web address, ending in /. Change it when the site moves to its own domain, then run the build again.
-const BASE = 'https://xxx51786-blip.github.io/tampa-bay-pro-flooring/';
+// The live web address, ending in /. Change it if the domain changes, then run the build again.
+const BASE = 'https://tampabayproflooring.com/';
 // Add finished projects here: { file: 'images/gallery/name.jpg', text: 'Tile bathroom, Largo' }
 const PHOTOS = [];
 const WANTED = ['Best finished project, wide shot', 'Tile bathroom or shower floor', 'Tile kitchen or entry', 'LVP living room', 'LVP bedroom or whole home', 'Laminate room', 'Wood floor', 'Shop, office or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
 
 // The code from the Roomvo account. Roomvo finds the account by the web address, so it only runs on the live site.
+// It is left off the Free estimate page so nothing covers the form.
 const ROOMVO = `<script
     async
     id="roomvoAssistant"
@@ -183,6 +185,8 @@ const ld = (k, desc) => {
   if (M[k] || k === 'commercial') g.push({ '@type': 'Service', serviceType: k === 'commercial' ? 'Commercial flooring installation' : `${M[k].full || M[k].n} installation`, description: desc, url: BASE + file(k), provider: { '@id': BIZ['@id'] }, areaServed: Object.keys(AREAS).map(c => ({ '@type': 'AdministrativeArea', name: `${c} County, FL` })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g });
 };
+// Makes phones fetch the new look or script as soon as it changes
+const ver = f => PRE ? '' : '?v=' + createHash('sha1').update(readFileSync(join(root, f))).digest('hex').slice(0, 8);
 const esc = t => t.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 const doc = (title, desc, k, body, extra = '', tail = '') => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -194,12 +198,12 @@ ${PRE ? '' : `<link rel="canonical" href="${BASE + file(k)}">
 `}
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml"><link rel="icon" href="images/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="images/phone-home-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap"><link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap"><link rel="stylesheet" href="site.css${ver('site.css')}">
 ${PRE ? '' : `<script type="application/ld+json">${ld(k, desc)}</script>`}</head><body>
 ${header(k)}
 ${body}
 ${footer}
-<script src="site.js"></script>${PRE ? '' : '\n' + ROOMVO}${tail}
+<script src="site.js${ver('site.js')}"></script>${PRE || k === 'free-estimate' ? '' : '\n' + ROOMVO}${tail}
 </body></html>
 `;
 if (PRE) {
