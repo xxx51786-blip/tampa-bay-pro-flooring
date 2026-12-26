@@ -1,4 +1,4 @@
-// Writes the ten pages. Run: node src/build.mjs            (site, into the main folder)
+// Writes every page. Run: node src/build.mjs            (site, into the main folder)
 //                       or: node src/build.mjs --preview DIR (all pages in one file)
 import { writeFileSync, mkdirSync, cpSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,6 +7,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = process.argv.indexOf('--preview'), PRE = at > 0 && process.argv[at + 1];
 
 const TEL = '727-275-0409', E164 = '+17272750409', MAIL = ''; // set to info@tampabayproflooring.com once that mailbox works
+// The live web address, ending in /. Change it when the site moves to its own domain, then run the build again.
+const BASE = 'https://xxx51786-blip.github.io/tampa-bay-pro-flooring/';
 // Add finished projects here: { file: 'images/gallery/name.jpg', text: 'Tile bathroom, Largo' }
 const PHOTOS = [];
 const WANTED = ['Best finished project, wide shot', 'Tile bathroom or shower floor', 'Tile kitchen or entry', 'LVP living room', 'LVP bedroom or whole home', 'Laminate room', 'Wood floor', 'Shop, office or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
@@ -24,8 +26,8 @@ const ROOMVO = `<script
 // Notes about missing details show in the preview only, never on the live site.
 const need = (note, live = '') => PRE ? note : live;
 
-const NAV = [['home', 'Home'], ['tile', 'Tile'], ['lvp', 'LVP'], ['laminate', 'Laminate'], ['wood', 'Wood'], ['commercial', 'Commercial'], ['gallery', 'Gallery'], ['about', 'About'], ['service-areas', 'Service areas'], ['free-estimate', 'Free estimate']];
-const url = k => PRE ? '#' + k : k === 'home' ? 'index.html' : k + '.html';
+const NAV = [['home', 'Home'], ['tile', 'Tile'], ['lvp', 'LVP'], ['laminate', 'Laminate'], ['wood', 'Wood'], ['commercial', 'Commercial'], ['gallery', 'Gallery'], ['about', 'About'], ['service-areas', 'Service areas'], ['faq', 'FAQ'], ['free-estimate', 'Free estimate']];
+const url = k => PRE ? '#' + k : k === 'home' ? './' : k + '.html';
 const ico = { room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg>', call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.500 2a13 13 0 0 0 5.500 5.500L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>', text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg>' };
 const call = (label, c = '') => `<a class="btn ${c}" href="tel:${E164}">${ico.call}${label}</a>`;
 const text = (label, c = '') => `<a class="btn ${c}" href="sms:${E164}">${ico.text}${label}</a>`;
@@ -83,7 +85,8 @@ const matPage = k => { const m = M[k]; return hero(k, m.h, m.p, k, m.room) +
 <section style="padding-top:clamp(48px,6.5vw,92px)"><div class="g"><div class="in"><h2>Three ways to lay it</h2></div></div><div class="three">${m.pat.map(([p, n, t]) => `<div>${sw((k + ' ' + p).trim())}<div class="cap"><h3>${n}</h3><p>${t}</p></div></div>`).join('')}</div></section>
 ${roomvo(`See ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()} in your own room`, 'Take a photo of your room and try different looks before you choose.')}
 <section class="dark band g"><div class="in"><h2>How the job goes</h2><ol class="st">${m.steps.map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div></section>
-<section class="band g"><div class="in two"><h2>Common questions about ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()}</h2><div>${faq(m.q)}</div></div></section>` + cta(`Thinking about ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()}?`) };
+<section class="band g"><div class="in two"><h2>Common questions about ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()}</h2><div>${faq(m.q)}<p style="margin-top:20px"><a href="${url('faq')}">More flooring questions</a></p></div></div></section>
+<section class="sky band g"><div class="in two"><h2>${NEAR[k][0]}</h2><div><p>${NEAR[k][1]}</p><div class="acts"><a class="btn alt" href="${url('service-areas')}">See every city</a></div></div></div></section>` + cta(`Thinking about ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()}?`) };
 
 const AREAS = {
   Pinellas: ['Belleair', 'Belleair Beach', 'Belleair Bluffs', 'Belleair Shore', 'Clearwater', 'Dunedin', 'East Lake', 'Gulfport', 'Indian Rocks Beach', 'Indian Shores', 'Kenneth City', 'Largo', 'Madeira Beach', 'North Redington Beach', 'Oldsmar', 'Palm Harbor', 'Pinellas Park', 'Redington Beach', 'Redington Shores', 'Safety Harbor', 'Seminole', 'South Pasadena', 'St. Pete Beach', 'St. Petersburg', 'Tarpon Springs', 'Tierra Verde', 'Treasure Island'],
@@ -94,8 +97,41 @@ const AREAS = {
   Sarasota: ['Englewood', 'Fruitville', 'Gulf Gate Estates', 'Laurel', 'Longboat Key', 'Nokomis', 'North Port', 'Osprey', 'Sarasota', 'Siesta Key', 'South Venice', 'Venice']
 };
 
+// Search title, description, and the towns named on each floor page
+const LOCAL = {
+  tile: ['Tile Installation in Tampa & Clearwater, FL', 'Tile floor installation for bathrooms, kitchens and entries in Tampa, Clearwater, Brandon and nearby. Installed by the owner. Free estimates: 727-275-0409.'],
+  lvp: ['LVP Installation in St. Petersburg & Tampa, FL', 'Luxury vinyl plank (LVP) installation in St. Petersburg, Tampa, Largo and nearby. Installed by the owner, with 15 years of experience. Call or text 727-275-0409.'],
+  laminate: ['Laminate Flooring Installation in Tampa Bay, FL', 'Laminate floor installation for bedrooms and living rooms in Tampa, Wesley Chapel, Spring Hill and nearby. Installed by the owner. Free estimates: 727-275-0409.'],
+  wood: ['Wood Floor Installation in Tampa & Sarasota, FL', 'Solid and engineered wood floor installation in Tampa, St. Petersburg, Bradenton and Sarasota. Installed by the owner. Free estimates: 727-275-0409.']
+};
+const NEAR = {
+  tile: ['Tile installation around Tampa Bay', 'We install tile floors in Tampa, Clearwater, Brandon, Riverview, Dunedin, Palm Harbor and the beach towns, and south to Bradenton and Sarasota.'],
+  lvp: ['LVP installation in St. Petersburg and beyond', 'We install LVP in St. Petersburg, Largo, Pinellas Park, Seminole, Tampa and Brandon, and across the rest of the Tampa Bay area.'],
+  laminate: ['Laminate installation near you', 'We install laminate in Tampa, Wesley Chapel, Land O’ Lakes, New Port Richey, Spring Hill and Brooksville, and across the rest of the Tampa Bay area.'],
+  wood: ['Wood floors from Tampa to Sarasota', 'We install solid and engineered wood in Tampa, St. Petersburg, Clearwater, Lakewood Ranch, Bradenton, Sarasota and Venice, and the towns between.']
+};
+
+const FAQS = {
+  'Getting started': [
+    ['Are estimates really free?', `Yes. Call or text <a href="tel:${E164}">${TEL}</a>, or send the <a href="${url('free-estimate')}">short form</a>.`],
+    ['What should I have ready?', 'The rooms you want done, a rough size, the floor you like and a few photos of what’s there now. If you’re not sure about any of it, call anyway.'],
+    ['Who will be in my home?', 'The owner installs your floor, with 15 years of experience.'],
+    ['Which towns do you cover?', `Pinellas, Hillsborough, Pasco, Hernando, Manatee and Sarasota counties. See the <a href="${url('service-areas')}">full list of towns</a>.`],
+    ['What changes the price of a new floor?', 'Mostly the size of the space, the material, the layout, and what has to happen first. Taking out an old floor, leveling a slab, stairs and lots of doorways all add work. You’ll have an estimate before you decide.']],
+  'Choosing a floor in Florida': [
+    ['What floor is best for a Florida home?', `<a href="${url('tile')}">Tile</a> and <a href="${url('lvp')}">LVP</a> are the easy choices, because they cope with humidity, sand and wet feet. <a href="${url('wood')}">Engineered wood</a> can do well in living areas and bedrooms if the slab is dry and the air conditioning stays on.`],
+    ['What holds up best at a beach house or rental?', 'Tile or LVP. Sand scratches wood and can wear at laminate, so put good mats at the doors whichever you pick.'],
+    ['Why does everyone talk about slab moisture?', 'Most homes here sit on concrete, and concrete can hold and pass moisture. Too much of it can loosen glue, cup wood or swell laminate. That’s why the slab gets checked before the floor goes down.'],
+    ['What about a flood or a big leak?', 'Tile usually comes through best. LVP planks may survive, but water trapped underneath still has to be dried out, which can mean lifting the floor. Laminate and wood often need replacing. Call your insurer before you throw anything away.'],
+    ['Do condos have flooring rules?', 'Many do. Associations often ask for a certain sound rating, approval in writing and set work hours. Get the rules before you buy materials, and send them to us with your request.']],
+  'During and after': [
+    ['How long will it take?', 'It depends on the size, the material and the condition of the floor underneath. Tile takes longer than click-together planks because the mortar and grout need time to set. You’ll get a timeline with your estimate.'],
+    ['How much extra flooring should I buy?', 'About 10% over the measured size is common, and about 15% for diagonal or herringbone layouts. Keep the leftovers, because the same color may be hard to find later.'],
+    ['How do I look after a new floor?', 'Sweep or vacuum grit often, use felt pads under furniture and wipe up spills. Use a barely damp mop on wood and laminate, and skip the steam mop unless the maker says it’s safe.']]
+};
+
 const P = {
-  home: ['Tampa Bay Pro Flooring | Tile, LVP, laminate and wood', 'Owner-installed tile, LVP, laminate and wood floors for homes and businesses around Tampa Bay. Call or text 727-275-0409 for a free estimate.',
+  home: ['Flooring Installation in Tampa Bay | Tampa Bay Pro Flooring', 'Tile, LVP, laminate and wood floors installed by the owner in Tampa, St. Petersburg, Clearwater and nearby. Call or text 727-275-0409 for a free estimate.',
     hero('home', 'New floors, installed by the owner', 'Tile, LVP, laminate and wood for homes and businesses all around Tampa Bay.', 'wood', 'sofa', true) +
     `<div class="pick g"><fieldset class="in"><legend>Try a floor in this room</legend>${Object.entries(M).map(([k, m]) => `<label><input type="radio" name="fl" id="fl-${k}" value="${k}"${k === 'wood' ? ' checked' : ''}><span>${m.n}</span></label>`).join('')}</fieldset></div>
 <section class="facts g" aria-label="About us in short"><div class="in"><div><b>15 years</b>of experience</div><div><b>Owner-installed</b>every floor</div><div><b>Licensed &amp; Insured</b>for your peace of mind</div><div><b>Free estimates</b>by call, text or form</div></div></section>
@@ -104,21 +140,24 @@ ${roomvo('Try floors in your own room', 'Take a photo of your room and see how a
 <section class="dark band g"><div class="in"><h2>What happens after you call</h2><ol class="st"><li><h3>You tell us about it</h3><p>The room, the floor you like and a few photos if you have them.</p></li><li><h3>We take a look</h3><p>We measure and check what’s under the old floor.</p></li><li><h3>You get a free estimate</h3><p>Ask us anything before you decide.</p></li><li><h3>The owner installs it</h3><p>Then we walk the finished floor with you.</p></li></ol></div></section>
 <section class="band g"><div class="in two"><div><h2>At home</h2>${li(['Kitchens and bathrooms', 'Living rooms and bedrooms', 'Whole-home floors', 'Condos and rentals'])}<div class="acts">${est()}</div></div><div><h2>At work</h2>${li(['Shops and showrooms', 'Offices and lobbies', 'Restaurants and cafés', 'Rental and multi-unit property'])}<div class="acts"><a class="btn alt" href="${url('commercial')}">Commercial floors</a></div></div></div></section>
 <section class="sky band g"><div class="in two"><h2>From Spring Hill down to Sarasota</h2><div><p>We work across Pinellas, Hillsborough, Pasco, Hernando, Manatee and Sarasota counties, including Tampa, St. Petersburg, Clearwater, Brandon, Wesley Chapel, Bradenton, Sarasota and the beaches.</p><div class="acts"><a class="btn alt" href="${url('service-areas')}">See every city</a></div></div></div></section>` + cta()],
-  ...Object.fromEntries(Object.entries(M).map(([k, m]) => [k, [`${m.n} flooring in Tampa Bay | Tampa Bay Pro Flooring`, `${m.p} Owner-installed around Tampa Bay. Free estimates: 727-275-0409.`, matPage(k)]])),
-  commercial: ['Commercial flooring in Tampa Bay | Tampa Bay Pro Flooring', 'Tile, LVP, laminate and wood floors for shops, offices, restaurants and rental property around Tampa Bay. Free estimates: 727-275-0409.',
+  ...Object.fromEntries(Object.entries(M).map(([k, m]) => [k, [...LOCAL[k], matPage(k)]])),
+  commercial: ['Commercial Flooring in Tampa & St. Petersburg, FL', 'Commercial floor installation for shops, offices, restaurants and rentals in Tampa, St. Petersburg, Clearwater and Sarasota. Free estimates: 727-275-0409.',
     hero('commercial', 'Commercial floors built for busy days', 'For shops, offices, restaurants and rental property around Tampa Bay, installed by the owner.', 'lvp', 'shop') +
     `<section class="band g"><div class="in"><h2>Match the floor to the traffic</h2><div class="two" style="margin-top:30px"><div><h3>Shops and showrooms</h3><p>LVP or tile. Both stand up to foot traffic and clean quickly at closing.</p></div><div><h3>Restaurants and cafés</h3><p>Tile with some texture, so wet shoes keep their grip.</p></div><div><h3>Offices</h3><p>LVP or laminate. Ask about underlayment if noise matters.</p></div><div><h3>Rentals and multi-unit</h3><p>LVP, with a few spare boxes kept for quick repairs between tenants.</p></div></div></div></section>
 ${roomvo('See a new floor in your space', 'Take a photo of your shop, office or rental and try different looks.')}
 <section class="mist band g"><div class="in two"><div><h2>What helps us give you a good estimate</h2>${li(['Rough square footage, or a floor plan', 'Photos of the floor you have now', 'Your opening hours and any deadline', 'Building rules, such as elevator or delivery times'])}</div><div><h2>Need proof of insurance?</h2><p class="lead">We’re Licensed &amp; Insured. If your landlord or property manager needs paperwork, tell us when you call.</p><div class="acts">${call(TEL)}${text('Text', 'alt')}</div></div></div></section>` + cta('Planning a business floor?')],
-  gallery: ['Gallery | Tampa Bay Pro Flooring', 'Finished floors by Tampa Bay Pro Flooring. Tile, LVP, laminate and wood around Tampa Bay.',
+  gallery: ['Tampa Bay Flooring Gallery | Tampa Bay Pro Flooring', 'See the tile, LVP, laminate and wood floors we install in homes and businesses across Tampa Bay, Bradenton and Sarasota.',
     `<section class="band"><div class="g"><div class="in"><h1>Our work</h1><p class="lead">${need('Real floors we’ve installed around Tampa Bay.', PHOTOS.length ? 'Real floors we’ve installed around Tampa Bay.' : 'Photos of our finished floors are on the way. In the meantime, here are the floors we install.')}</p>${!PRE && !PHOTOS.length ? `</div></div><div class="four">${Object.entries(M).map(([k, m]) => `<a href="${url(k)}">${sw(k)}<div class="cap"><h2 style="font-size:22px">${m.full || m.n}</h2><p>${m.short}</p></div></a>`).join('')}</div><div><div>` : ''}<div class="gal"${!PRE && !PHOTOS.length ? ' hidden' : ''}>${PHOTOS.length ? PHOTOS.map(p => `<figure><img src="${p.file}" alt="${p.text}" loading="lazy"><figcaption>${p.text}</figcaption></figure>`).join('') : !PRE ? '' : WANTED.map(w => `<div class="need"><b>Photo needed</b><span>${w}</span></div>`).join('')}</div></div></div></section>` + cta('Want yours to look like new?')],
-  about: ['About | Tampa Bay Pro Flooring', 'An owner-installed flooring company with 15 years of experience, serving homes and businesses around Tampa Bay.',
+  about: ['Owner-Installed Flooring in Tampa Bay | About Us', 'Meet Tampa Bay Pro Flooring: the owner installs your floor, with 15 years of experience in homes and businesses around Tampa Bay.',
     `<section class="dark band g"><div class="in two" style="align-items:center"><div><h1>The owner installs your floor</h1><p class="lead">Tampa Bay Pro Flooring is an owner-installed company. The person who owns the business is the one fitting your floor.</p><p style="margin-top:14px">That’s 15 years of experience on every job, in homes and businesses alike.</p><div class="acts">${call(TEL)}${text('Text', 'alt')}</div></div>${need('<div class="need" style="min-height:360px"><b>Photo needed</b><span>The owner at work, or beside the truck</span></div>', `<div style="border-radius:8px;overflow:hidden">${scene('about', 'wood', 'sofa').replace('class="scene"', 'class="scene" style="height:clamp(270px,32vw,420px)"')}</div>`)}</div></section>
 <section class="band g"><div class="in two"><div><h2>What you can count on</h2>${li(['One person to talk to', '15 years of experience', 'Licensed &amp; Insured', 'Free estimates', 'Tile, LVP, laminate and wood'])}</div>${need(`<div><h2>Our story</h2><div class="need s"><b>Details needed</b><br>The owner’s name, how they got into flooring, and what they care about on a job. Two or three sentences is plenty.</div><div class="need s"><b>Reviews needed</b><br>Real customer reviews will go here once there are some to share.</div></div>`, `<div><h2>Homes and businesses</h2><p class="lead">From one bathroom to a whole shop floor, you deal with the owner from the first call to the last piece of trim.</p><div class="acts">${est()}</div></div>`)}</div></section>` + cta()],
-  'service-areas': ['Service areas | Tampa Bay Pro Flooring', 'Flooring installation in Tampa, St. Petersburg, Clearwater, Bradenton, Sarasota and towns across Pinellas, Hillsborough, Pasco, Hernando, Manatee and Sarasota counties.',
+  'service-areas': ['Flooring Installer Near You: Tampa, St. Pete, Sarasota', 'Floor installation in Tampa, St. Petersburg, Clearwater, Wesley Chapel, Spring Hill, Bradenton, Sarasota and dozens more towns. See if we cover yours.',
     `<section class="sky band g"><div class="in"><h1>We cover Tampa Bay, Bradenton and Sarasota</h1><p class="lead">Pinellas, Hillsborough, Pasco, Hernando, Manatee and Sarasota counties. If your town isn’t listed, call or text and ask.</p><div class="acts">${call(TEL)}${text('Text', 'alt')}</div></div></section>
 <section class="band g"><div class="in">${Object.entries(AREAS).map(([c, a]) => `<div class="county"><h2>${c}</h2><ul>${a.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></section>` + cta('In one of these towns?')],
-  'free-estimate': ['Free estimate | Tampa Bay Pro Flooring', 'Ask for a free flooring estimate in Tampa Bay. Call or text 727-275-0409, or fill in the short form.',
+  faq: ['Flooring FAQ for Tampa Bay Homes | Tampa Bay Pro Flooring', 'Straight answers on the best floors for Florida humidity, concrete slabs, condos, beach rentals, floods, timing and what changes the price.',
+    `<section class="dark band g"><div class="in"><h1>Flooring questions, answered</h1><p class="lead">What people around Tampa Bay ask before they pick a floor.</p></div></section>
+${Object.entries(FAQS).map(([h, q], i) => `<section class="band g${i === 1 ? ' mist' : ''}"><div class="in two"><h2>${h}</h2><div>${faq(q)}</div></div></section>`).join('')}` + cta('Still have a question?')],
+  'free-estimate': ['Free Flooring Estimate in Tampa Bay | Call or Text', 'Get a free estimate for tile, LVP, laminate or wood floors in the Tampa Bay area. Call or text 727-275-0409, or fill in the short form.',
     `<section class="band g"><div class="in two"><div><h1>Get a free estimate</h1><p class="lead">Six quick questions. Rough answers are fine.</p><p style="margin-top:22px">Rather talk? Call or text <a href="tel:${E164}"><b>${TEL}</b></a>${MAIL ? `, or email <a href="mailto:${MAIL}" style="overflow-wrap:anywhere">${MAIL}</a>` : ''}.</p><div class="acts">${call('Call', 'alt')}${text('Text', 'alt')}</div>${need('<div class="need s"><b>Details needed</b><br>Business hours, and how soon you usually reply.</div>')}</div>
 <form id="form"><label class="f" for="fname">Name<input id="fname" name="name" autocomplete="name" required></label><label class="f" for="fphone">Phone<input id="fphone" name="phone" type="tel" autocomplete="tel" required></label><label class="f" for="fcity">City<input id="fcity" name="city" list="cities" autocomplete="address-level2" required></label><datalist id="cities">${[...new Set(Object.values(AREAS).flat())].map(c => `<option value="${c}">`).join('')}</datalist><label class="f" for="ffloor">Floor type<select id="ffloor" name="floor"><option>Not sure yet</option><option>Tile</option><option>LVP</option><option>Laminate</option><option>Wood</option></select></label><label class="f w" for="fsize">Rough size<input id="fsize" name="size" placeholder="300 sq ft, or two bedrooms"></label><label class="f w" for="photos">Photos (optional)<input id="photos" name="photos" type="file" accept="image/*" multiple><small>The room and the floor you have now.</small></label><div id="shots" class="w"></div><button class="btn w">Get my free estimate</button>
 <div id="done" class="w" role="status" hidden><div id="ready"><h3>One more tap to send it</h3><p>Your request is written out below. Send it as a text${MAIL ? ' or an email' : ''}.</p><pre id="msg"></pre><p id="addp" style="font-weight:600"></p><div class="acts"><a class="btn" id="bysms">Text it</a>${MAIL ? `<a class="btn alt" id="bymail" data-to="${MAIL}">Email it</a>` : ''}<button type="button" class="btn alt" id="copy">Copy</button></div><p style="margin-top:14px">${MAIL ? `Text to ${TEL}, or email ${MAIL}.` : `On a computer? Copy it and text it to ${TEL}, or give us a call.`}</p></div><div id="thanks" hidden><h3>Thanks, we have your request</h3><p>If you need us sooner, call or text ${TEL}.</p></div></div></form></div></section>`]
@@ -127,16 +166,36 @@ ${roomvo('See a new floor in your space', 'Take a photo of your shop, office or 
 const header = k => `<header><div class="g"><div class="in top"><a href="${url('home')}"><img src="images/logo.svg" width="780" height="210" alt="Tampa Bay Pro Flooring, home"></a>${text('Text', 'alt')}${call(TEL, 'alt')}${est()}<button class="btn alt" id="menu" aria-expanded="false" aria-controls="nav">Menu</button></div></div><div class="g"><nav id="nav" class="in" aria-label="Main">${NAV.map(([n, t]) => `<a href="${url(n)}"${n === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></header>`;
 const footer = `<footer class="dark g"><div class="in"><div><img src="images/logo-dark.svg" width="780" height="210" alt="Tampa Bay Pro Flooring"><p style="margin-top:14px">Owner-installed floors for homes and businesses around Tampa Bay. Licensed &amp; Insured.</p></div><ul>${NAV.map(([n, t]) => `<li><a href="${url(n)}">${t}</a></li>`).join('')}</ul><div class="ct"><a href="tel:${E164}">Call ${TEL}</a><a href="sms:${E164}">Text ${TEL}</a>${MAIL ? `<a href="mailto:${MAIL}">${MAIL}</a>` : ''}<span style="margin-top:12px">Tampa Bay Pro Flooring LLC</span></div></div></footer>
 <div id="bar">${call('Call', 'alt')}${text('Text', 'alt')}${est()}</div>`;
-const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: 'Tampa Bay Pro Flooring LLC', telephone: E164, ...(MAIL && { email: MAIL }), areaServed: Object.keys(AREAS).map(c => c + ' County, Florida') });
+// What search engines read. Add openingHours, sameAs (Google, Facebook) and a street address here once they are known.
+const file = k => k === 'home' ? '' : k + '.html';
+const BIZ = {
+  '@type': 'HomeAndConstructionBusiness', '@id': BASE + '#business', name: 'Tampa Bay Pro Flooring', legalName: 'Tampa Bay Pro Flooring LLC', url: BASE,
+  description: 'Owner-installed tile, LVP, laminate and wood floors for homes and businesses around Tampa Bay.',
+  telephone: E164, ...(MAIL && { email: MAIL }), logo: BASE + 'images/logo.png', image: BASE + 'images/share.png',
+  address: { '@type': 'PostalAddress', addressRegion: 'FL', addressCountry: 'US' },
+  areaServed: Object.entries(AREAS).flatMap(([c, a]) => [{ '@type': 'AdministrativeArea', name: `${c} County, FL` }, ...a.map(t => ({ '@type': 'Place', name: `${t.replaceAll('’', "'")}, FL` }))]).filter((x, i, l) => l.findIndex(y => y.name === x.name) === i),
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Flooring installation', itemListElement: Object.entries(M).map(([k, m]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: `${m.full || m.n} installation`, url: BASE + file(k) } })) }
+};
+const ld = (k, desc) => {
+  const g = [k === 'home' ? BIZ : { '@type': 'HomeAndConstructionBusiness', '@id': BIZ['@id'], name: BIZ.name, telephone: E164, url: BASE, address: BIZ.address, image: BIZ.image }];
+  if (k === 'home') g.push({ '@type': 'WebSite', name: BIZ.name, url: BASE });
+  else g.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', BASE], [NAV.find(n => n[0] === k)[1], BASE + file(k)]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
+  if (M[k] || k === 'commercial') g.push({ '@type': 'Service', serviceType: k === 'commercial' ? 'Commercial flooring installation' : `${M[k].full || M[k].n} installation`, description: desc, url: BASE + file(k), provider: { '@id': BIZ['@id'] }, areaServed: Object.keys(AREAS).map(c => ({ '@type': 'AdministrativeArea', name: `${c} County, FL` })) });
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': g });
+};
+const esc = t => t.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 const doc = (title, desc, k, body, extra = '', tail = '') => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>${title}</title>
+<title>${esc(title)}</title>
 ${extra}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="${desc}">
+<meta name="description" content="${esc(desc)}">
+${PRE ? '' : `<link rel="canonical" href="${BASE + file(k)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tampa Bay Pro Flooring"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${BASE + file(k)}"><meta property="og:image" content="${BASE}images/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+`}
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml"><link rel="icon" href="images/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="images/phone-home-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap"><link rel="stylesheet" href="site.css">
-<script type="application/ld+json">${ld}</script></head><body>
+${PRE ? '' : `<script type="application/ld+json">${ld(k, desc)}</script>`}</head><body>
 ${header(k)}
 ${body}
 ${footer}
@@ -146,6 +205,10 @@ ${footer}
 if (PRE) {
   mkdirSync(PRE, { recursive: true });
   for (const f of ['site.css', 'site.js', 'images']) cpSync(join(root, f), join(PRE, f), { recursive: true });
-  const meta = '<meta name="claude:search" content="Ten-page website preview for a Tampa Bay flooring company: tile, LVP, laminate, wood, commercial, gallery, about, service areas and a free estimate form. Visitors swap floors in a drawn room, find a room visualizer button, call, text or write a request. Teal and sunrise orange. Also called a flooring contractor website.">\n';
+  const meta = '<meta name="claude:search" content="Eleven-page website preview for a Tampa Bay flooring company: tile, LVP, laminate, wood, commercial, gallery, about, service areas, FAQ and a free estimate form. Visitors swap floors in a drawn room, find a room visualizer button, call, text or write a request. Teal and sunrise orange. Also called a flooring contractor website.">\n';
   writeFileSync(join(PRE, 'index.html'), doc('Tampa Bay Pro Flooring', P.home[1], 'home', Object.entries(P).map(([k, p]) => `<main data-page="${k}"${k === 'home' ? '' : ' hidden'}>${p[2]}</main>`).join('\n'), meta, readFileSync(join(root, 'src/keep-form.html'), 'utf8')));
 } else for (const [k, p] of Object.entries(P)) writeFileSync(join(root, k === 'home' ? 'index.html' : k + '.html'), doc(p[0], p[1], k, `<main>${p[2]}</main>`));
+if (!PRE) {
+  writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(P).map(k => `<url><loc>${BASE + file(k)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`);
+}

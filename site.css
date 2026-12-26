@@ -85,7 +85,7 @@ input::file-selector-button{font:600 16px Outfit,Arial,sans-serif;border:0;borde
 [hidden]{display:none!important}
 footer .in{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px;padding-block:44px}footer img{height:64px;width:auto}
 footer ul{list-style:none;margin:0;padding:0;columns:2}footer li a,footer .ct a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}footer a:hover{text-decoration:underline}
-.ct{display:grid;justify-items:start;overflow-wrap:anywhere}
+.ct{display:grid;align-content:start;justify-items:start;overflow-wrap:anywhere}
 @media(max-width:860px){footer .in{grid-template-columns:minmax(0,1fr)}}
 /* Keeps Roomvo's corner button above the Call and Text bar on phones */
 @media(max-width:899px){iframe[title^="Roomvo Assistant"]{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 170px)!important}}

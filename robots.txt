@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xxx51786-blip.github.io/tampa-bay-pro-flooring/sitemap.xml
