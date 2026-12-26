@@ -52,6 +52,9 @@ const paint = (e, k) => { e.innerHTML = rows(FLOORS[k], -644, 644, 0, 535, persp
 $$('[data-floor]').forEach(e => paint(e, e.dataset.floor));
 $$('[name=fl]').forEach(r => { r.addEventListener('change', () => paint($('[data-switch]'), r.value)); if (r.checked) paint($('[data-switch]'), r.value) });
 
+// ---- Roomvo button before an account is connected
+$$('[data-roomvo]').forEach(b => b.addEventListener('click', () => { b.parentNode.querySelector('span').textContent = 'Not connected yet. Once it is, this opens Roomvo so customers can try floors in a photo of their room.' }));
+
 // ---- Menu
 const menu = $('#menu'), nav = $('nav');
 const setMenu = v => { nav.classList.toggle('open', v); menu.setAttribute('aria-expanded', v) };
