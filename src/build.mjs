@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = process.argv.indexOf('--preview'), PRE = at > 0 && process.argv[at + 1];
 
-const TEL = '727-275-0409', E164 = '+17272750409', MAIL = ''; // set to info@tampabayproflooring.com once that mailbox works
+const TEL = '727-275-0409', E164 = '+17272750409', MAIL = 'info@tampabayproflooring.com';
 // The live web address, ending in /. Change it if the domain changes, then run the build again.
 const BASE = 'https://tampabayproflooring.com/';
 // Add finished projects here: { file: 'images/gallery/name.jpg', text: 'Tile bathroom, Largo' }

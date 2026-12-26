@@ -1,6 +1,6 @@
 {
 // Paste a form service address here (one that accepts photos) to have requests emailed automatically.
-// While it is empty, the form writes a ready-to-send text instead.
+// While it is empty, the form writes a ready-to-send text or email instead.
 const FORM_ENDPOINT = '';
 const PHONE = '+17272750409';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
