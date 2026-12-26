@@ -1,8 +1,8 @@
 {
 // Paste a form service address here (one that accepts photos) to have requests emailed automatically.
-// While it is empty, the form writes a ready-to-send text or email instead.
+// While it is empty, the form writes a ready-to-send text instead.
 const FORM_ENDPOINT = '';
-const PHONE = '+17272750409', EMAIL = 'info@tampabayproflooring.com';
+const PHONE = '+17272750409';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
 // ---- Floor drawings: w and l are the piece size, c the colors, g the joint color
@@ -105,7 +105,8 @@ if (form) {
     $('#msg').textContent = msg;
     $('#addp').hidden = !n; $('#addp').textContent = `Add your ${n === 1 ? 'photo' : n + ' photos'} to the message before you send it.`;
     $('#bysms').href = `sms:${PHONE}?&body=${encodeURIComponent(msg)}`;
-    $('#bymail').href = `mailto:${EMAIL}?subject=${encodeURIComponent('Free estimate request')}&body=${encodeURIComponent(msg)}`;
+    const mail = $('#bymail');
+    if (mail) mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent('Free estimate request')}&body=${encodeURIComponent(msg)}`;
     $('#thanks').hidden = true; $('#ready').hidden = false; reveal();
   });
   $('#copy').addEventListener('click', async e => {
