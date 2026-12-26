@@ -11,8 +11,15 @@ const TEL = '727-275-0409', E164 = '+17272750409', MAIL = 'info@tampabayprofloor
 const PHOTOS = [];
 const WANTED = ['Best finished project, wide shot', 'Tile bathroom or shower floor', 'Tile kitchen or entry', 'LVP living room', 'LVP bedroom or whole home', 'Laminate room', 'Wood floor', 'Shop, office or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
 
-// The address Roomvo gives you for your visualizer. Empty: the button shows a "needed" note instead.
-const ROOMVO = '';
+// The code from the Roomvo account. Roomvo finds the account by the web address, so it only runs on the live site.
+const ROOMVO = `<script
+    async
+    id="roomvoAssistant"
+    type="text/javascript"
+    data-locale="en-us"
+    data-position="bottom-right"
+    src="https://www.roomvo.com/static/scripts/b2b/common/assistant.js"
+></script>`;
 
 const NAV = [['home', 'Home'], ['tile', 'Tile'], ['lvp', 'LVP'], ['laminate', 'Laminate'], ['wood', 'Wood'], ['commercial', 'Commercial'], ['gallery', 'Gallery'], ['about', 'About'], ['service-areas', 'Service areas'], ['free-estimate', 'Free estimate']];
 const url = k => PRE ? '#' + k : k === 'home' ? 'index.html' : k + '.html';
@@ -41,7 +48,7 @@ const scene = (id, floor, room, sw) => `<svg class="scene" viewBox="0 0 1200 620
 
 const hero = (id, h, p, floor, room, sw) => `<section class="hero dark"><div class="say g"><div class="in"><h1>${h}</h1><p>${p}</p><div class="acts">${est()}${call('Call', 'alt')}${text('Text', 'alt')}</div></div></div>${scene(id, floor, room, sw)}</section>`;
 const sw = s => `<svg class="sw" viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" data-sw="${s}" aria-hidden="true"></svg>`;
-const roomvo = (h, p) => `<section class="sky band g"><div class="in two" style="align-items:center"><div><h2>${h}</h2><p class="lead">${p}</p></div><div>${ROOMVO ? `<a class="btn" href="${ROOMVO}" target="_blank" rel="noopener">${ico.room}See it in your room</a>` : `<button type="button" class="btn" data-roomvo>${ico.room}See it in your room</button><div class="need s" role="status"><b>Roomvo account needed</b><br><span>This button will open the Roomvo visualizer once your account is connected.</span></div>`}</div></div></section>`;
+const roomvo = (h, p) => `<section class="sky band g" data-try${PRE ? '' : ' hidden'}><div class="in two" style="align-items:center"><div><h2>${h}</h2><p class="lead">${p}</p></div><div><button type="button" class="btn" data-roomvo>${ico.room}See it in your room</button>${PRE ? `<div class="need s" role="status"><b>Works on the live site only</b><br><span>Your Roomvo code is in place. It can’t run in this private preview.</span></div>` : '<p style="margin-top:14px">You can also tap the Roomvo button in the corner of the screen.</p>'}</div></div></section>`;
 const cta = (h = 'Tell us about your floor') => `<section class="cta band g"><div class="in"><div><h2>${h}</h2><p class="lead">Estimates are free. Call, text or send the short form.</p></div><div class="acts">${est()}${call(TEL, 'alt')}${text('Text', 'alt')}</div></div></section>`;
 const li = a => `<ul class="l">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const faq = a => a.map(([q, t], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${t}</p></details>`).join('');
@@ -128,7 +135,7 @@ ${extra}<meta name="viewport" content="width=device-width,initial-scale=1,viewpo
 ${header(k)}
 ${body}
 ${footer}
-<script src="site.js"></script>${tail}
+<script src="site.js"></script>${PRE ? '' : '\n' + ROOMVO}${tail}
 </body></html>
 `;
 if (PRE) {

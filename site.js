@@ -52,8 +52,20 @@ const paint = (e, k) => { e.innerHTML = rows(FLOORS[k], -644, 644, 0, 535, persp
 $$('[data-floor]').forEach(e => paint(e, e.dataset.floor));
 $$('[name=fl]').forEach(r => { r.addEventListener('change', () => paint($('[data-switch]'), r.value)); if (r.checked) paint($('[data-switch]'), r.value) });
 
-// ---- Roomvo button before an account is connected
-$$('[data-roomvo]').forEach(b => b.addEventListener('click', () => { b.parentNode.querySelector('span').textContent = 'Not connected yet. Once it is, this opens Roomvo so customers can try floors in a photo of their room.' }));
+// ---- Roomvo: the "See it in your room" sections appear once Roomvo has loaded
+const live = !document.querySelector('[data-page]');
+if (live) {
+  let tries = 0;
+  const wait = setInterval(() => {
+    const ok = window.roomvo?.startStandaloneVisualizer && $('iframe[title^="Roomvo Assistant"]');
+    if (ok) $$('[data-try]').forEach(e => e.hidden = false);
+    if (ok || ++tries > 40) clearInterval(wait);
+  }, 500);
+}
+$$('[data-roomvo]').forEach(b => b.addEventListener('click', () => {
+  if (live) window.roomvo.startStandaloneVisualizer('floor');
+  else b.parentNode.querySelector('span').textContent = 'On your live site, this opens Roomvo so customers can try floors in a photo of their room.';
+}));
 
 // ---- Menu
 const menu = $('#menu'), nav = $('nav');
