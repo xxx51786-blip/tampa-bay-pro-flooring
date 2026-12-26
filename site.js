@@ -1,0 +1,100 @@
+{
+// Paste a form service address here (one that accepts photos) to have requests emailed automatically.
+// While it is empty, the form writes a ready-to-send text or email instead.
+const FORM_ENDPOINT = '';
+const PHONE = '+17272750409', EMAIL = 'info@tampabayproflooring.com';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// ---- Floor drawings: w and l are the piece size, c the colors, g the joint color
+const FLOORS = {
+  tile: { w: 92, l: 92, c: ['#e4e5df', '#d9dcd5', '#ebebe5', '#d3d8d2'], g: '#a3aeab' },
+  lvp: { w: 50, l: 330, c: ['#b89f82', '#aa9174', '#c4ae92', '#b0997d'], g: '#83694f' },
+  laminate: { w: 42, l: 270, c: ['#99938b', '#a8a29a', '#8b867f', '#a09a92'], g: '#66615b' },
+  wood: { w: 32, l: 220, c: ['#a9622f', '#b87038', '#985427', '#c27d43'], g: '#6d3817' }
+};
+const rnd = s => { const x = Math.sin(s * 127.1 + 11.7) * 43758.5; return x - Math.floor(x) };
+const r1 = v => Math.round(v * 10) / 10, flat = (x, y) => r1(x) + ' ' + r1(y);
+const persp = (x, y) => { const z = 1 - y / 900; return flat(600 + x / z, 250 + 150 / z) };
+const piece = (m, tile, a, b, c, d, s, p, sw) => {
+  let o = `<path d="M${p(a, c)}L${p(b, c)}L${p(b, d)}L${p(a, d)}z" fill="${m.c[Math.floor(rnd(s) * 4)]}" stroke="${m.g}" stroke-width="${tile ? sw * 2.4 : sw}"/>`;
+  const w = b - a, h = d - c;
+  if (tile) return o + `<path d="M${p(a + w * .1, c + h * rnd(s + 2))}L${p(a + w * .5, c + h * rnd(s + 3))}L${p(a + w * .9, c + h * rnd(s + 4))}" fill="none" stroke="#fff" stroke-width="${sw * 1.6}" opacity=".6"/>`;
+  for (const k of [.25, .5, .78]) { const u = a + w * (k + (rnd(s + k) - .5) * .15); o += `<path d="M${p(u, c + h * rnd(s + k * 9) * .4)}L${p(u, d - h * rnd(s + k * 5) * .4)}" stroke="${m.g}" stroke-width="${sw * .8}" opacity=".3"/>` }
+  return o;
+};
+const rows = (m, x0, x1, y0, y1, p, sw, offset) => {
+  const tile = m.w === m.l; let o = '';
+  for (let i = 0, x = x0; x < x1; i++, x += m.w)
+    for (let j = 0, y = y0 - (tile ? (offset && i % 2 ? m.l / 2 : 0) : rnd(i + 1) * m.l); y < y1; j++, y += m.l) {
+      const a = Math.max(y0, y), b = Math.min(y1, y + m.l);
+      if (b > a) o += piece(m, tile, x, x + m.w, a, b, i * 31 + j * 7, p, sw);
+    }
+  return o;
+};
+const herring = (m, w) => {
+  const n = 4, L = w * n; let o = '';
+  for (let k = -14; k < 26; k++) for (let j = -5; j < 6; j++) {
+    const x = k * w + j * L, y = k * w - j * L;
+    if (x < -300 || x > 600 || y < -300 || y > 600) continue;
+    o += piece({ ...m }, false, x, x + w, y, y + L, k * 13 + j * 5 + 90, flat, 1.2);
+    o += `<g transform="translate(${x + w} ${y + w}) rotate(-90)">${piece(m, false, 0, w, 0, L, k * 17 + j * 3 + 40, flat, 1.2)}</g>`;
+  }
+  return `<g transform="rotate(45 200 160)">${o}</g>`;
+};
+$$('[data-sw]').forEach(e => {
+  const [k, how] = e.dataset.sw.split(' '), m = FLOORS[k];
+  const base = (q = m, off) => rows(q, -10, 410, -5, 330, flat, 1.3, off);
+  e.innerHTML = how === 'offset' ? base(m, true) : how === 'wide' ? base({ ...m, w: m.w * 1.7, l: 360 })
+    : how === 'diagonal' ? `<g transform="rotate(45 200 160)">${rows(m, -120, 520, -160, 480, flat, 1.3)}</g>`
+    : how === 'herringbone' ? herring(m, 34) : base();
+});
+const paint = (e, k) => { e.innerHTML = rows(FLOORS[k], -644, 644, 0, 535, persp, 1) };
+$$('[data-floor]').forEach(e => paint(e, e.dataset.floor));
+$$('[name=fl]').forEach(r => { r.addEventListener('change', () => paint($('[data-switch]'), r.value)); if (r.checked) paint($('[data-switch]'), r.value) });
+
+// ---- Menu
+const menu = $('#menu'), nav = $('nav');
+const setMenu = v => { nav.classList.toggle('open', v); menu.setAttribute('aria-expanded', v) };
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+
+// ---- Preview only: all pages live in one document and the address after # picks one
+const pages = $$('[data-page]');
+if (pages.length) {
+  const go = first => {
+    const want = location.hash.slice(1), k = pages.some(p => p.dataset.page === want) ? want : 'home';
+    pages.forEach(p => p.hidden = p.dataset.page !== k);
+    $$('nav a').forEach(a => a.getAttribute('href') === '#' + k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    setMenu(false);
+    if (first !== true) scrollTo({ top: 0, behavior: 'instant' });
+  };
+  addEventListener('hashchange', go); go(true);
+}
+
+// ---- Estimate form
+const form = $('#form');
+if (form) {
+  const done = $('#done'), shots = $('#photos'), v = i => $('#' + i).value.trim();
+  shots.addEventListener('change', () => {
+    $('#shots').replaceChildren(...[...shots.files].filter(f => f.type.startsWith('image/')).slice(0, 8).map(f => {
+      const i = new Image(); i.src = URL.createObjectURL(f); i.alt = f.name; i.onload = () => URL.revokeObjectURL(i.src); return i }));
+  });
+  const reveal = () => { done.hidden = false; done.scrollIntoView({ block: 'nearest' }) };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = shots.files.length;
+    if (FORM_ENDPOINT) try {
+      const r = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (r.ok) { $('#ready').hidden = true; $('#thanks').hidden = false; form.reset(); $('#shots').replaceChildren(); return reveal() }
+    } catch { /* falls through to text or email */ }
+    const msg = `Hi, I'd like a free flooring estimate.\nName: ${v('fname')}\nPhone: ${v('fphone')}\nCity: ${v('fcity')}\nFloor: ${v('ffloor')}\nRough size: ${v('fsize') || 'Not sure'}`;
+    $('#msg').textContent = msg;
+    $('#addp').hidden = !n; $('#addp').textContent = `Add your ${n === 1 ? 'photo' : n + ' photos'} to the message before you send it.`;
+    $('#bysms').href = `sms:${PHONE}?&body=${encodeURIComponent(msg)}`;
+    $('#bymail').href = `mailto:${EMAIL}?subject=${encodeURIComponent('Free estimate request')}&body=${encodeURIComponent(msg)}`;
+    $('#thanks').hidden = true; $('#ready').hidden = false; reveal();
+  });
+  $('#copy').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText($('#msg').textContent); e.target.textContent = 'Copied' } catch { e.target.textContent = 'Select the text above to copy' }
+  });
+}
+}
