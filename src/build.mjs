@@ -10,7 +10,7 @@ const at = process.argv.indexOf('--preview'), PRE = at > 0 && process.argv[at + 
 const TEL = '727-275-0409', E164 = '+17272750409', MAIL = 'info@tampabayproflooring.com';
 // The live web address, ending in /. Change it if the domain changes, then run the build again.
 const BASE = 'https://tampabayproflooring.com/';
-// Finished projects, each with more photos of the same job. The first is also the Home page photo. page is the matching floor page.
+// Finished projects, with more photos of the same job in more. The first is also the Home page photo. page is the matching floor page.
 const PHOTOS = [
   { file: 'images/home-hero.webp', w: 1024, h: 682, title: 'Porcelain tile', city: 'St. Pete Beach', page: 'tile',
     text: 'Wood-look porcelain tile running from the kitchen through the living area and into the next rooms.',
@@ -28,9 +28,12 @@ const PHOTOS = [
     text: 'Gray wood-look porcelain tile through an open kitchen and living area.',
     alt: 'Open kitchen with gray wood-look porcelain tile, dark cabinets and a white marble-look backsplash',
     more: [{ file: 'images/tile2-living.webp', w: 1152, h: 864, alt: 'Living area in the same home with gray wood-look porcelain tile, glass doors and a vaulted ceiling' },
-      { file: 'images/tile2-great-room.webp', w: 1152, h: 864, alt: 'Open room in the same home with gray wood-look porcelain tile running to the kitchen and front doors' }] }
+      { file: 'images/tile2-great-room.webp', w: 1152, h: 864, alt: 'Open room in the same home with gray wood-look porcelain tile running to the kitchen and front doors' }] },
+  { file: 'images/laminate-hero.webp', w: 981, h: 654, title: 'Laminate', city: 'Clearwater', page: 'laminate',
+    text: 'Gray wood-look laminate with white baseboards.',
+    alt: 'Bright room with gray wood-look laminate, white baseboards and a wide window' }
 ];
-const WANTED = ['Tile bathroom or shower floor', 'Laminate room', 'Wood floor', 'Shop or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
+const WANTED = ['Tile bathroom or shower floor', 'Wood floor', 'Shop or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
 
 // The code from the Roomvo account. Roomvo finds the account by the web address, so it only runs on the live site.
 // It is left off the Free estimate page so nothing covers the form.
@@ -107,6 +110,7 @@ const M = {
 const TOP = {
   tile: { file: 'images/tile-hero.webp', w: 1152, h: 864, alt: 'Living room with light wood-look porcelain tile, a corner fireplace and an arched window over the water', cap: 'Our work: porcelain tile in St. Pete Beach' },
   lvp: { ...PHOTOS[1], cap: 'Our work: LVP in St. Petersburg' },
+  laminate: { ...PHOTOS[4], cap: 'Our work: laminate in Clearwater' },
   commercial: { ...PHOTOS[2], cap: 'Our work: LVP in an Inverness office' }
 };
 const matPage = k => { const m = M[k]; return (TOP[k] ? photoHero(m.h, m.p, TOP[k], TOP[k].cap) : hero(k, m.h, m.p, k, m.room)) +
@@ -175,7 +179,7 @@ ${roomvo('Try floors in your own room', 'Take a photo of your room and see how a
 ${roomvo('See a new floor in your space', 'Take a photo of your shop, office or rental and try different looks.')}
 <section class="mist band g"><div class="in two"><div><h2>What helps us give you a good estimate</h2>${li(['Rough square footage, or a floor plan', 'Photos of the floor you have now', 'Your opening hours and any deadline', 'Building rules, such as elevator or delivery times'])}</div><div><h2>Need proof of insurance?</h2><p class="lead">We’re Licensed &amp; Insured. If your landlord or property manager needs paperwork, tell us when you call.</p><div class="acts">${call(TEL)}${text('Text', 'alt')}</div></div></div></section>` + cta('Planning a business floor?')],
   gallery: ['Tampa Bay Flooring Gallery | Tampa Bay Pro Flooring', 'See the tile, LVP, laminate and wood floors we install in homes and businesses across Tampa Bay, Bradenton and Sarasota.',
-    `<section class="band g"><div class="in"><h1>Our work</h1><p class="lead">Real floors we’ve installed around Tampa Bay.</p>${PHOTOS.map(p => `<article class="job"><div class="about"><div><h2>${p.title}, ${p.city}</h2><p class="lead">${p.text}</p></div><a class="btn alt" href="${url(p.page)}">More about ${p.page === 'lvp' ? 'LVP' : p.page} floors</a></div><div class="pics${p.more.length === 1 ? ' pair' : ''}">${[p, ...p.more].map((x, i) => `<img src="${x.file}" width="${x.w}" height="${x.h}" alt="${x.alt}"${i ? ' loading="lazy"' : ''}>`).join('')}</div></article>`).join('')}${need(`<div class="gal">${WANTED.map(w => `<div class="need"><b>Photo needed</b><span>${w}</span></div>`).join('')}</div>`, '<p class="lead" style="margin-top:36px">More project photos are on the way.</p>')}</div></section>` + cta('Want yours to look like new?')],
+    `<section class="band g"><div class="in"><h1>Our work</h1><p class="lead">Real floors we’ve installed around Tampa Bay.</p>${PHOTOS.map(p => `<article class="job${p.more ? '' : ' solo'}"><div class="about"><div><h2>${p.title}, ${p.city}</h2><p class="lead">${p.text}</p></div><a class="btn alt" href="${url(p.page)}">More about ${p.page === 'lvp' ? 'LVP' : p.page} floors</a></div><div class="pics${p.more?.length === 1 ? ' pair' : ''}">${[p, ...p.more || []].map((x, i) => `<img src="${x.file}" width="${x.w}" height="${x.h}" alt="${x.alt}"${i ? ' loading="lazy"' : ''}>`).join('')}</div></article>`).join('')}${need(`<div class="gal">${WANTED.map(w => `<div class="need"><b>Photo needed</b><span>${w}</span></div>`).join('')}</div>`, '<p class="lead" style="margin-top:36px">More project photos are on the way.</p>')}</div></section>` + cta('Want yours to look like new?')],
   about: ['Owner-Installed Flooring in Tampa Bay | About Us', 'Meet Tampa Bay Pro Flooring: the owner installs your floor, with 15 years of experience in homes and businesses around Tampa Bay.',
     `<section class="dark band g"><div class="in two" style="align-items:center"><div><h1>The owner installs your floor</h1><p class="lead">Tampa Bay Pro Flooring is an owner-installed company. The person who owns the business is the one fitting your floor.</p><p style="margin-top:14px">That’s 15 years of experience on every job, in homes and businesses alike.</p><div class="acts">${call(TEL)}${text('Text', 'alt')}</div></div>${need('<div class="need" style="min-height:360px"><b>Photo needed</b><span>The owner at work, or beside the truck</span></div>', `<div style="border-radius:8px;overflow:hidden">${scene('about', 'wood', 'sofa').replace('class="scene"', 'class="scene" style="height:clamp(270px,32vw,420px)"')}</div>`)}</div></section>
 <section class="band g"><div class="in two"><div><h2>What you can count on</h2>${li(['One person to talk to', '15 years of experience', 'Licensed &amp; Insured', 'Free estimates', 'Tile, LVP, laminate and wood'])}</div>${need(`<div><h2>Our story</h2><div class="need s"><b>Details needed</b><br>The owner’s name, how they got into flooring, and what they care about on a job. Two or three sentences is plenty.</div><div class="need s"><b>Reviews needed</b><br>Real customer reviews will go here once there are some to share.</div></div>`, `<div><h2>Homes and businesses</h2><p class="lead">From one bathroom to a whole shop floor, you deal with the owner from the first call to the last piece of trim.</p><div class="acts">${est()}</div></div>`)}</div></section>` + cta()],
