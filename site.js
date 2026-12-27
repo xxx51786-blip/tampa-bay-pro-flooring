@@ -53,7 +53,7 @@ $$('[data-floor]').forEach(e => paint(e, e.dataset.floor));
 
 // ---- Roomvo
 // Its floating button would cover the Call, Text and Free estimate bar on phones, so there it is hidden and our own
-// "See it in your room" buttons open Roomvo. Roomvo marks its styles !important on the element itself, so a rule in
+// "See it in your room" buttons and the tab on the right edge open Roomvo. Roomvo marks its styles !important on the element itself, so a rule in
 // site.css can't move or hide the button. It has to be set on the element, which is what this does.
 const live = !document.querySelector('[data-page]');
 const phone = matchMedia('(max-width:899px)');
@@ -63,7 +63,7 @@ const tidy = () => {
   const f = floats();
   const want = phone.matches && !keepFloat ? 'none' : 'inline';
   f.forEach(e => { if (e.style.display !== want) e.style.setProperty('display', want, 'important') });
-  if (f.length && window.roomvo?.startStandaloneVisualizer) $$('[data-try]').forEach(e => e.hidden = false);
+  if (f.length && window.roomvo?.startStandaloneVisualizer) $$('[data-try]').forEach(e => e.hidden = e.id === 'tab' && keepFloat);
 };
 if (live) {
   new MutationObserver(tidy).observe(document.body, { childList: true });
@@ -73,7 +73,7 @@ if (live) {
 }
 const opened = () => $$('#ffPopup,.roomvo-popup--show').some(e => e.getClientRects().length);
 $$('[data-roomvo]').forEach(b => b.addEventListener('click', () => {
-  if (!live) return b.parentNode.querySelector('span').textContent = 'On your live site, this opens Roomvo so customers can try floors in a photo of their room.';
+  if (!live) return (b.id === 'tab' ? b : b.parentNode).querySelector('span').textContent = b.id === 'tab' ? 'Live site only' : 'On your live site, this opens Roomvo so customers can try floors in a photo of their room.';
   try { Promise.resolve(window.roomvo.startStandaloneVisualizer('floor')).catch(() => {}) } catch { /* handled below */ }
   setTimeout(() => {
     if (opened()) return;
@@ -93,6 +93,7 @@ if (pages.length) {
   const go = first => {
     const want = location.hash.slice(1), k = pages.some(p => p.dataset.page === want) ? want : 'home';
     pages.forEach(p => p.hidden = p.dataset.page !== k);
+    $('#tab').hidden = k === 'free-estimate';
     $$('nav a').forEach(a => a.getAttribute('href') === '#' + k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     setMenu(false);
     if (first !== true) scrollTo({ top: 0, behavior: 'instant' });

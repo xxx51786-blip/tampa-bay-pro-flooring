@@ -184,6 +184,8 @@ ${Object.entries(FAQS).map(([h, q], i) => `<section class="band g${i === 1 ? ' m
 const header = k => `<header><div class="g"><div class="in top"><a href="${url('home')}"><img src="images/logo.svg" width="780" height="210" alt="Tampa Bay Pro Flooring, home"></a>${text('Text', 'alt')}${call(TEL, 'alt')}${est()}<button class="btn alt" id="menu" aria-expanded="false" aria-controls="nav">Menu</button></div></div><div class="g"><nav id="nav" class="in" aria-label="Main">${NAV.map(([n, t]) => `<a href="${url(n)}"${['service-areas', 'free-estimate'].includes(n) ? ' class="phone-only"' : ''}${n === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div></header>`;
 const footer = `<footer class="dark g"><div class="in"><div><img src="images/logo-dark.svg" width="780" height="210" alt="Tampa Bay Pro Flooring"><p style="margin-top:14px">Owner-installed floors for homes and businesses around Tampa Bay. Licensed &amp; Insured.</p></div><ul>${NAV.map(([n, t]) => `<li><a href="${url(n)}">${t}</a></li>`).join('')}</ul><div class="ct"><a href="tel:${E164}">Call ${TEL}</a><a href="sms:${E164}">Text ${TEL}</a>${MAIL ? `<a href="mailto:${MAIL}">${MAIL}</a>` : ''}<span style="margin-top:12px">Tampa Bay Pro Flooring LLC</span></div></div></footer>
 <div id="bar">${call('Call', 'alt')}${text('Text', 'alt')}${est()}</div>`;
+// Phones only: opens Roomvo from the middle of the right edge. Hidden until Roomvo has loaded.
+const tab = `<button type="button" id="tab" data-roomvo data-try${PRE ? '' : ' hidden'}>${ico.room}<span>See it in your room</span></button>`;
 // What search engines read. Add openingHours, sameAs (Google, Facebook) and a street address here once they are known.
 const file = k => k === 'home' ? '' : k + '.html';
 const BIZ = {
@@ -218,7 +220,7 @@ ${PRE ? '' : `<link rel="canonical" href="${BASE + file(k)}">
 ${PRE ? '' : `<script type="application/ld+json">${ld(k, desc)}</script>`}</head><body>
 ${header(k)}
 ${body}
-${footer}
+${footer}${!PRE && k === 'free-estimate' ? '' : '\n' + tab}
 <script src="site.js${ver('site.js')}"></script>${PRE || k === 'free-estimate' ? '' : '\n' + ROOMVO}${tail}
 </body></html>
 `;
