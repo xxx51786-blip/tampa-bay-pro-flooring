@@ -94,6 +94,7 @@ const M = {
 };
 // Photos at the top of the floor pages. A page without one shows its drawing. Add cap for a caption.
 const TOP = {
+  tile: { file: 'images/tile-hero.webp', w: 1152, h: 864, alt: 'Living room with light wood-look porcelain tile, a corner fireplace and an arched window over the water', cap: 'Our work: porcelain tile in St. Pete Beach' },
   lvp: { ...PHOTOS[1], cap: 'Our work: LVP in St. Petersburg' }
 };
 const matPage = k => { const m = M[k]; return (TOP[k] ? photoHero(m.h, m.p, TOP[k], TOP[k].cap) : hero(k, m.h, m.p, k, m.room)) +
