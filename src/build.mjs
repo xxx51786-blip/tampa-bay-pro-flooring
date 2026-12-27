@@ -16,14 +16,16 @@ const WANTED = ['Best finished project, wide shot', 'Tile bathroom or shower flo
 
 // The code from the Roomvo account. Roomvo finds the account by the web address, so it only runs on the live site.
 // It is left off the Free estimate page so nothing covers the form.
-const ROOMVO = `<script
-    async
-    id="roomvoAssistant"
-    type="text/javascript"
-    data-locale="en-us"
-    data-position="bottom-right"
-    src="https://www.roomvo.com/static/scripts/b2b/common/assistant.js"
-></script>`;
+// On phones the button is asked to sit at the side, and site.js then hides it (see there).
+const ROOMVO = `<script>
+{ const s = document.createElement('script');
+  s.async = true;
+  s.id = 'roomvoAssistant';
+  s.dataset.locale = 'en-us';
+  s.dataset.position = matchMedia('(max-width:899px)').matches ? 'middle-right' : 'bottom-right';
+  s.src = 'https://www.roomvo.com/static/scripts/b2b/common/assistant.js';
+  document.body.append(s) }
+</script>`;
 
 // Notes about missing details show in the preview only, never on the live site.
 const need = (note, live = '') => PRE ? note : live;
@@ -55,7 +57,7 @@ const scene = (id, floor, room, sw) => `<svg class="scene" viewBox="0 0 1200 620
 
 const hero = (id, h, p, floor, room, sw) => `<section class="hero dark"><div class="say g"><div class="in"><h1>${h}</h1><p>${p}</p><div class="acts">${est()}${call('Call', 'alt')}${text('Text', 'alt')}</div></div></div>${scene(id, floor, room, sw)}</section>`;
 const sw = s => `<svg class="sw" viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" data-sw="${s}" aria-hidden="true"></svg>`;
-const roomvo = (h, p) => `<section class="sky band g" data-try${PRE ? '' : ' hidden'}><div class="in two" style="align-items:center"><div><h2>${h}</h2><p class="lead">${p}</p></div><div><button type="button" class="btn" data-roomvo>${ico.room}See it in your room</button>${PRE ? `<div class="need s" role="status"><b>Works on the live site only</b><br><span>Your Roomvo code is in place. It can’t run in this private preview.</span></div>` : '<p style="margin-top:14px">You can also tap the Roomvo button in the corner of the screen.</p>'}</div></div></section>`;
+const roomvo = (h, p) => `<section class="sky band g" data-try${PRE ? '' : ' hidden'}><div class="in two" style="align-items:center"><div><h2>${h}</h2><p class="lead">${p}</p></div><div><button type="button" class="btn" data-roomvo>${ico.room}See it in your room</button>${PRE ? `<div class="need s" role="status"><b>Works on the live site only</b><br><span>Your Roomvo code is in place. It can’t run in this private preview.</span></div>` : '<p class="wide-only" style="margin-top:14px">You can also use the Roomvo button in the corner of the screen.</p>'}</div></div></section>`;
 const cta = (h = 'Tell us about your floor') => `<section class="cta band g"><div class="in"><div><h2>${h}</h2><p class="lead">Estimates are free. Call, text or send the short form.</p></div><div class="acts">${est()}${call(TEL, 'alt')}${text('Text', 'alt')}</div></div></section>`;
 const li = a => `<ul class="l">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const faq = a => a.map(([q, t], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${t}</p></details>`).join('');

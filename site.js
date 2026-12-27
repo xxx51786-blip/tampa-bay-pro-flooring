@@ -52,19 +52,35 @@ const paint = (e, k) => { e.innerHTML = rows(FLOORS[k], -644, 644, 0, 535, persp
 $$('[data-floor]').forEach(e => paint(e, e.dataset.floor));
 $$('[name=fl]').forEach(r => { r.addEventListener('change', () => paint($('[data-switch]'), r.value)); if (r.checked) paint($('[data-switch]'), r.value) });
 
-// ---- Roomvo: the "See it in your room" sections appear once Roomvo has loaded
+// ---- Roomvo
+// Its floating button would cover the Call, Text and Free estimate bar on phones, so there it is hidden and our own
+// "See it in your room" buttons open Roomvo. Roomvo marks its styles !important on the element itself, so a rule in
+// site.css can't move or hide the button. It has to be set on the element, which is what this does.
 const live = !document.querySelector('[data-page]');
+const phone = matchMedia('(max-width:899px)');
+let keepFloat = false; // turned on only if our own button fails to open Roomvo
+const floats = () => $$('iframe').filter(f => /^Roomvo Assistant/.test(f.title) || /roomvo\.com\/assistant\//.test(f.src));
+const tidy = () => {
+  const f = floats();
+  const want = phone.matches && !keepFloat ? 'none' : 'inline';
+  f.forEach(e => { if (e.style.display !== want) e.style.setProperty('display', want, 'important') });
+  if (f.length && window.roomvo?.startStandaloneVisualizer) $$('[data-try]').forEach(e => e.hidden = false);
+};
 if (live) {
-  let tries = 0;
-  const wait = setInterval(() => {
-    const ok = window.roomvo?.startStandaloneVisualizer && $('iframe[title^="Roomvo Assistant"]');
-    if (ok) $$('[data-try]').forEach(e => e.hidden = false);
-    if (ok || ++tries > 40) clearInterval(wait);
-  }, 500);
+  new MutationObserver(tidy).observe(document.body, { childList: true });
+  phone.addEventListener('change', tidy);
+  let n = 0;
+  const wait = setInterval(() => { tidy(); if (++n > 60) clearInterval(wait) }, 500);
 }
+const opened = () => $$('#ffPopup,.roomvo-popup--show').some(e => e.getClientRects().length);
 $$('[data-roomvo]').forEach(b => b.addEventListener('click', () => {
-  if (live) window.roomvo.startStandaloneVisualizer('floor');
-  else b.parentNode.querySelector('span').textContent = 'On your live site, this opens Roomvo so customers can try floors in a photo of their room.';
+  if (!live) return b.parentNode.querySelector('span').textContent = 'On your live site, this opens Roomvo so customers can try floors in a photo of their room.';
+  try { Promise.resolve(window.roomvo.startStandaloneVisualizer('floor')).catch(() => {}) } catch { /* handled below */ }
+  setTimeout(() => {
+    if (opened()) return;
+    keepFloat = true; tidy();
+    window.roomvo?.loadAssistant?.();
+  }, 4000);
 }));
 
 // ---- Menu
