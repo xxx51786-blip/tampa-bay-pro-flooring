@@ -109,6 +109,9 @@ if (form) {
     $('#shots').replaceChildren(...[...shots.files].filter(f => f.type.startsWith('image/')).slice(0, 8).map(f => {
       const i = new Image(); i.src = URL.createObjectURL(f); i.alt = f.name; i.onload = () => URL.revokeObjectURL(i.src); return i }));
   });
+  // On a phone the button opens a text message with the request already written, so there is no extra step.
+  const quick = !FORM_ENDPOINT && matchMedia('(pointer:coarse) and (max-width:899px)').matches;
+  if (quick) { $('#send').textContent = 'Text my request'; $('#viamail').hidden = !$('#bymail') }
   const reveal = () => { done.hidden = false; done.scrollIntoView({ block: 'nearest' }) };
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -117,13 +120,14 @@ if (form) {
       const r = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (r.ok) { $('#ready').hidden = true; $('#thanks').hidden = false; form.reset(); $('#shots').replaceChildren(); return reveal() }
     } catch { /* falls through to text or email */ }
-    const msg = `Hi, I'd like a free flooring estimate.\nName: ${v('fname')}\nPhone: ${v('fphone')}\nCity: ${v('fcity')}\nFloor: ${v('ffloor')}\nRough size: ${v('fsize') || 'Not sure'}`;
+    const msg = `Hi, I'd like a free flooring estimate.\nName: ${v('fname')}\nPhone: ${v('fphone')}\nCity: ${v('fcity')}\nFloor: ${form.elements.floor.value}${v('fsize') && '\nRough size: ' + v('fsize')}`;
     $('#msg').textContent = msg;
-    $('#addp').hidden = !n; $('#addp').textContent = `Add your ${n === 1 ? 'photo' : n + ' photos'} to the message before you send it.`;
+    $('#addp').hidden = !n; $('#addp').textContent = `Please add your ${n === 1 ? 'photo' : n + ' photos'} to the message before you send it.`;
     $('#bysms').href = `sms:${PHONE}?&body=${encodeURIComponent(msg)}`;
     const mail = $('#bymail');
     if (mail) mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent('Free estimate request')}&body=${encodeURIComponent(msg)}`;
     $('#thanks').hidden = true; $('#ready').hidden = false; reveal();
+    if (quick) { $('#onemore').textContent = 'Now press send in your message'; (e.submitter?.id === 'viamail' ? mail : $('#bysms')).click() }
   });
   $('#copy').addEventListener('click', async e => {
     try { await navigator.clipboard.writeText($('#msg').textContent); e.target.textContent = 'Copied' } catch { e.target.textContent = 'Select the text above to copy' }
