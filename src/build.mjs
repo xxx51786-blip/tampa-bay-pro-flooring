@@ -10,13 +10,16 @@ const at = process.argv.indexOf('--preview'), PRE = at > 0 && process.argv[at + 
 const TEL = '727-275-0409', E164 = '+17272750409', MAIL = 'info@tampabayproflooring.com';
 // The live web address, ending in /. Change it if the domain changes, then run the build again.
 const BASE = 'https://tampabayproflooring.com/';
-// Finished projects, newest first. page is the matching floor page.
+// Finished projects. The first is also the Home page photo. page is the matching floor page.
 const PHOTOS = [
   { file: 'images/home-hero.webp', w: 1024, h: 682, title: 'Porcelain tile', city: 'St. Pete Beach', page: 'tile',
     text: 'Wood-look porcelain tile running from the kitchen through the open living area.',
-    alt: 'Open living area and kitchen with light wood-look porcelain tile, a staircase and water views' }
+    alt: 'Open living area and kitchen with light wood-look porcelain tile, a staircase and water views' },
+  { file: 'images/lvp-hero.webp', w: 1200, h: 795, title: 'LVP', city: 'St. Petersburg', page: 'lvp',
+    text: 'Gray wood-look planks across an open kitchen and living room.',
+    alt: 'Open kitchen and living room with gray wood-look LVP floors and a white island' }
 ];
-const WANTED = ['Tile bathroom or shower floor', 'LVP living room', 'LVP bedroom or whole home', 'Laminate room', 'Wood floor', 'Shop, office or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
+const WANTED = ['Tile bathroom or shower floor', 'LVP bedroom or whole home', 'Laminate room', 'Wood floor', 'Shop, office or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
 
 // The code from the Roomvo account. Roomvo finds the account by the web address, so it only runs on the live site.
 // It is left off the Free estimate page so nothing covers the form.
@@ -91,7 +94,7 @@ const M = {
 };
 // Photos at the top of the floor pages. A page without one shows its drawing. Add cap for a caption.
 const TOP = {
-  lvp: { file: 'images/lvp-hero.webp', w: 1200, h: 795, alt: 'Open kitchen and living room with gray wood-look LVP floors and a white island' }
+  lvp: { ...PHOTOS[1], cap: 'Our work: LVP in St. Petersburg' }
 };
 const matPage = k => { const m = M[k]; return (TOP[k] ? photoHero(m.h, m.p, TOP[k], TOP[k].cap) : hero(k, m.h, m.p, k, m.room)) +
   `<section class="mist band g"><div class="in two"><div><h2>Where ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()} works well</h2>${li(m.good)}</div><div><h2>What to think about first</h2>${li(m.think)}</div></div></section>
