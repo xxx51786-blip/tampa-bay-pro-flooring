@@ -60,7 +60,7 @@ const scene = (id, floor, room) => `<svg class="scene" viewBox="0 0 1200 620" pr
 <path fill="#06222b" opacity=".3" d="M610 462h80l-34 14h-80z"/><g transform="translate(650 404)"><g fill="#2f8f7b">${frond(-62, 104) + frond(-104, 112, -1) + frond(-28, 88) + frond(-146, 92, -1)}</g><g fill="#56b396">${frond(-84, 122) + frond(-44, 80) + frond(-128, 84, -1)}</g></g><path fill="#ff9142" d="M618 400h64l-9 68h-46z"/><path fill="#e0752a" d="M660 400h22l-9 68h-19z"/></svg>`;
 
 const hero = (id, h, p, floor, room) => `<section class="hero dark"><div class="say g"><div class="in"><h1>${h}</h1><p>${p}</p><div class="acts">${est()}${call('Call', 'alt')}${text('Text', 'alt')}</div></div></div>${scene(id, floor, room)}</section>`;
-const photoHero = (h, p, img, alt, cap) => `<section class="hero dark shot"><div class="say g"><div><h1>${h}</h1><p>${p}</p><div class="acts">${est()}${call('Call', 'alt')}${text('Text', 'alt')}</div></div></div><figure><img src="${img}" width="1024" height="682" alt="${alt}" fetchpriority="high"><figcaption>${cap}</figcaption></figure></section>`;
+const photoHero = (h, p, { file, w, h: ph, alt }, cap = '') => `<section class="hero dark shot"><div class="say g"><div><h1>${h}</h1><p>${p}</p><div class="acts">${est()}${call('Call', 'alt')}${text('Text', 'alt')}</div></div></div><figure><img src="${file}" width="${w}" height="${ph}" alt="${alt}" fetchpriority="high">${cap && `<figcaption>${cap}</figcaption>`}</figure></section>`;
 const sw = s => `<svg class="sw" viewBox="0 0 400 310" preserveAspectRatio="xMidYMid slice" data-sw="${s}" aria-hidden="true"></svg>`;
 const roomvo = (h, p) => `<section class="sky band g" data-try${PRE ? '' : ' hidden'}><div class="in two" style="align-items:center"><div><h2>${h}</h2><p class="lead">${p}</p></div><div><button type="button" class="btn" data-roomvo>${ico.room}See it in your room</button>${PRE ? `<div class="need s" role="status"><b>Works on the live site only</b><br><span>Your Roomvo code is in place. It can’t run in this private preview.</span></div>` : '<p class="wide-only" style="margin-top:14px">You can also use the Roomvo button in the corner of the screen.</p>'}</div></div></section>`;
 const cta = (h = 'Tell us about your floor') => `<section class="cta band g"><div class="in"><div><h2>${h}</h2><p class="lead">Estimates are free. Call, text or send the short form.</p></div><div class="acts">${est()}${call(TEL, 'alt')}${text('Text', 'alt')}</div></div></section>`;
@@ -89,7 +89,11 @@ const M = {
     steps: [['Test for moisture', 'Both the slab and the wood get checked.'], ['Let it adjust', 'The wood sits in your home before it goes down.'], ['Fit the boards', 'Glued, nailed or floated, depending on the wood and the base.'], ['Finish the edges', 'Trim covers the gap that lets wood expand.']],
     q: [['Solid or engineered?', 'Engineered wood has a real wood top over layered backing, so it moves less with humidity. It’s the usual choice over a concrete slab. Solid wood is normally nailed to a wood subfloor.'], ['Can it be refinished later?', 'Solid wood can, more than once. Engineered wood depends on how thick the top layer is, so ask before you buy.'], ['Will it survive the humidity?', 'Yes, if the slab is dry enough, the wood has adjusted and the air conditioning stays on. We’ll talk through all three.']] }
 };
-const matPage = k => { const m = M[k]; return hero(k, m.h, m.p, k, m.room) +
+// Photos at the top of the floor pages. A page without one shows its drawing. Add cap for a caption.
+const TOP = {
+  lvp: { file: 'images/lvp-hero.webp', w: 1200, h: 795, alt: 'Open kitchen and living room with gray wood-look LVP floors and a white island' }
+};
+const matPage = k => { const m = M[k]; return (TOP[k] ? photoHero(m.h, m.p, TOP[k], TOP[k].cap) : hero(k, m.h, m.p, k, m.room)) +
   `<section class="mist band g"><div class="in two"><div><h2>Where ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()} works well</h2>${li(m.good)}</div><div><h2>What to think about first</h2>${li(m.think)}</div></div></section>
 <section style="padding-top:clamp(48px,6.5vw,92px)"><div class="g"><div class="in"><h2>Three ways to lay it</h2></div></div><div class="three">${m.pat.map(([p, n, t]) => `<div>${sw((k + ' ' + p).trim())}<div class="cap"><h3>${n}</h3><p>${t}</p></div></div>`).join('')}</div></section>
 ${roomvo(`See ${k === 'lvp' ? 'LVP' : m.n.toLowerCase()} in your own room`, 'Take a photo of your room and try different looks before you choose.')}
@@ -141,7 +145,7 @@ const FAQS = {
 
 const P = {
   home: ['Flooring Installation in Tampa Bay | Tampa Bay Pro Flooring', 'Tile, LVP, laminate and wood floors installed by the owner in Tampa, St. Petersburg, Clearwater and nearby. Call or text 727-275-0409 for a free estimate.',
-    photoHero('New floors, installed by the owner', 'Tile, LVP, laminate and wood for homes and businesses all around Tampa Bay.', PHOTOS[0].file, PHOTOS[0].alt, `Our work: ${PHOTOS[0].title.toLowerCase()} in ${PHOTOS[0].city}`) +
+    photoHero('New floors, installed by the owner', 'Tile, LVP, laminate and wood for homes and businesses all around Tampa Bay.', PHOTOS[0], `Our work: ${PHOTOS[0].title.toLowerCase()} in ${PHOTOS[0].city}`) +
     `<section class="facts g" aria-label="About us in short"><div class="in"><div><b>15 years</b>of experience</div><div><b>Owner-installed</b>every floor</div><div><b>Licensed &amp; Insured</b>for your peace of mind</div><div><b>Free estimates</b>by call, text or form</div></div></section>
 ${roomvo('Try floors in your own room', 'Take a photo of your room and see how a new floor could look in it before you choose.')}
 <section style="padding-top:clamp(48px,6.5vw,92px)"><div class="g"><div class="in"><h2>Which floor are you after?</h2><p class="lead">Not sure yet? That’s fine. Tell us about the room and we’ll help you narrow it down.</p></div></div><div class="four">${Object.entries(M).map(([k, m]) => `<a href="${url(k)}">${sw(k)}<div class="cap"><h3>${m.full || m.n}</h3><p>${m.short}</p><b>${m.fit}</b></div></a>`).join('')}</div></section>
