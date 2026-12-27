@@ -23,7 +23,12 @@ const PHOTOS = [
     more: [{ file: 'images/lvp-living.webp', w: 1176, h: 730, alt: 'Living room in the same home with gray wood-look LVP and a glass door' },
       { file: 'images/lvp-bedroom.webp', w: 1178, h: 768, alt: 'Bedroom in the same home with gray wood-look LVP' }] },
   { file: 'images/commercial-hero.webp', w: 1024, h: 662, title: 'Commercial LVP', city: 'Inverness', page: 'commercial', text: 'Light wood-look planks in the waiting room and an office.', alt: 'Office waiting room with light wood-look LVP, white walls and a reception window',
-    more: [{ file: 'images/commercial-office.webp', w: 1024, h: 644, alt: 'Office in the same building with light wood-look LVP and a wide window' }] }
+    more: [{ file: 'images/commercial-office.webp', w: 1024, h: 644, alt: 'Office in the same building with light wood-look LVP and a wide window' }] },
+  { file: 'images/tile2-kitchen.webp', w: 956, h: 682, title: 'Gray porcelain tile', city: 'St. Pete Beach', page: 'tile',
+    text: 'Gray wood-look porcelain tile through an open kitchen and living area.',
+    alt: 'Open kitchen with gray wood-look porcelain tile, dark cabinets and a white marble-look backsplash',
+    more: [{ file: 'images/tile2-living.webp', w: 1152, h: 864, alt: 'Living area in the same home with gray wood-look porcelain tile, glass doors and a vaulted ceiling' },
+      { file: 'images/tile2-great-room.webp', w: 1152, h: 864, alt: 'Open room in the same home with gray wood-look porcelain tile running to the kitchen and front doors' }] }
 ];
 const WANTED = ['Tile bathroom or shower floor', 'Laminate room', 'Wood floor', 'Shop or restaurant floor', 'Before and after pair', 'Close-up of edges or trim', 'Work in progress'];
 
