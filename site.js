@@ -1,7 +1,8 @@
 {
-// Paste a form service address here (one that accepts photos) to have requests emailed automatically.
-// While it is empty, the form writes a ready-to-send text or email instead.
-const FORM_ENDPOINT = '';
+// Emails each request, with photos, to the business inbox. If it doesn't answer, the form writes a ready-to-send
+// text or email instead.
+const FORM_ENDPOINT = 'https://formsubmit.co/info@tampabayproflooring.com';
+const FORM_ON = false; // true sends every request through FormSubmit. While false, only free-estimate.html?test does.
 const PHONE = '+17272750409';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
@@ -110,16 +111,60 @@ if (form) {
       const i = new Image(); i.src = URL.createObjectURL(f); i.alt = f.name; i.onload = () => URL.revokeObjectURL(i.src); return i }));
   });
   // On a phone the button opens a text message with the request already written, so there is no extra step.
-  const quick = !FORM_ENDPOINT && matchMedia('(pointer:coarse) and (max-width:899px)').matches;
+  const direct = live && (FORM_ON || new URLSearchParams(location.search).has('test'));
+  const quick = !direct && matchMedia('(pointer:coarse) and (max-width:899px)').matches;
   if (quick) { $('#send').textContent = 'Text my request'; $('#viamail').hidden = !$('#bymail') }
+  if (direct) $('#via').hidden = false;
+  // Large phone photos are made smaller, because FormSubmit takes 10 MB per request in all.
+  const shrink = async f => {
+    try {
+      const m = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(m.width, m.height)), c = document.createElement('canvas');
+      c.width = Math.round(m.width * k); c.height = Math.round(m.height * k);
+      c.getContext('2d').drawImage(m, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+      return b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f;
+    } catch { return f }
+  };
+  // Posts to FormSubmit in a hidden frame, so the customer stays on this page. FormSubmit then sends the frame to
+  // sent.html, which is how we know it worked. No answer in 45 seconds counts as a failure.
+  const deliver = async () => {
+    const f = document.createElement('form'), frame = document.createElement('iframe');
+    frame.name = 'sending'; frame.hidden = true;
+    Object.assign(f, { method: 'POST', action: FORM_ENDPOINT, enctype: 'multipart/form-data', target: 'sending', hidden: true });
+    const put = (name, value) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; f.append(i) };
+    put('Name', v('fname')); put('Phone', v('fphone')); put('City', v('fcity')); put('Floor', form.elements.floor.value); put('Rough size', v('fsize') || 'Not given');
+    put('_subject', `Free estimate request: ${v('fname')}, ${v('fcity')}`); put('_template', 'table'); put('_captcha', 'false'); put('_honey', v('website'));
+    put('_next', new URL('sent.html', location.href).href);
+    let room = 9.5e6, n = 0, left = 0;
+    for (const p of [...shots.files].filter(x => x.type.startsWith('image/'))) {
+      const s = await shrink(p);
+      if (n === 8 || s.size > room) { left++; continue }
+      room -= s.size;
+      const i = document.createElement('input'), d = new DataTransfer();
+      i.type = 'file'; i.name = 'photo' + ++n; d.items.add(s); i.files = d.files; f.append(i);
+    }
+    if (left) put('Photos left out', `${left} (too many or too large, ask the customer to text them)`);
+    document.body.append(frame, f);
+    const ok = await new Promise(r => {
+      frame.addEventListener('load', () => { try { if (/\/sent\.html$/.test(frame.contentWindow.location.pathname)) r(true) } catch { /* still on FormSubmit */ } });
+      setTimeout(r, 45000, false);
+      f.submit();
+    });
+    f.remove(); frame.remove();
+    return ok;
+  };
   const reveal = () => { done.hidden = false; done.scrollIntoView({ block: 'nearest' }) };
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const n = shots.files.length;
-    if (FORM_ENDPOINT) try {
-      const r = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      if (r.ok) { $('#ready').hidden = true; $('#thanks').hidden = false; form.reset(); $('#shots').replaceChildren(); return reveal() }
-    } catch { /* falls through to text or email */ }
+    if (direct) {
+      const b = $('#send'), label = b.textContent;
+      done.hidden = true; b.disabled = true; b.textContent = 'Sending…';
+      const ok = await deliver();
+      b.disabled = false; b.textContent = label;
+      if (ok) { $('#ready').hidden = true; $('#thanks').hidden = false; form.reset(); $('#shots').replaceChildren(); return reveal() }
+      $('#onemore').textContent = 'That didn’t go through. Please send it this way';
+    }
     const msg = `Hi, I'd like a free flooring estimate.\nName: ${v('fname')}\nPhone: ${v('fphone')}\nCity: ${v('fcity')}\nFloor: ${form.elements.floor.value}${v('fsize') && '\nRough size: ' + v('fsize')}`;
     $('#msg').textContent = msg;
     $('#addp').hidden = !n; $('#addp').textContent = `Please add your ${n === 1 ? 'photo' : n + ' photos'} to the message before you send it.`;
