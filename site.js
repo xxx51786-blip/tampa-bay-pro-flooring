@@ -50,7 +50,6 @@ $$('[data-sw]').forEach(e => {
 });
 const paint = (e, k) => { e.innerHTML = rows(FLOORS[k], -644, 644, 0, 535, persp, 1) };
 $$('[data-floor]').forEach(e => paint(e, e.dataset.floor));
-$$('[name=fl]').forEach(r => { r.addEventListener('change', () => paint($('[data-switch]'), r.value)); if (r.checked) paint($('[data-switch]'), r.value) });
 
 // ---- Roomvo
 // Its floating button would cover the Call, Text and Free estimate bar on phones, so there it is hidden and our own

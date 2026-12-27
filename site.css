@@ -35,12 +35,6 @@ nav a[aria-current]{color:var(--rust);font-weight:700}
 /* Home page photo, shown whole beside or below the words */
 .shot img{display:block;width:100%;height:auto}.shot .say{padding-block:34px}
 @media(min-width:1000px){.shot{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.shot .say{position:static;padding:24px 40px 24px max(5vw,calc((100vw - 1240px)/2))}}
-.pick{background:var(--deep);color:#fff}
-fieldset{border:0;margin:0 auto;padding:14px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-legend{float:left;font-weight:600;padding:0;margin-right:8px}
-.pick label{position:relative}.pick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;cursor:pointer}
-.pick span{display:flex;align-items:center;min-height:46px;padding:0 15px;border:2px solid #4d7681;border-radius:8px;font-weight:500}
-.pick input:checked+span{background:#fff;color:var(--deep);border-color:#fff}.pick input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
 
 .facts{background:var(--sun);color:var(--deep)}
 .facts .in{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 28px;padding-block:24px}
