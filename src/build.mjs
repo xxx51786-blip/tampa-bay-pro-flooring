@@ -111,6 +111,8 @@ const TOP = {
   tile: { file: 'images/tile-hero.webp', w: 1152, h: 864, alt: 'Living room with light wood-look porcelain tile, a corner fireplace and an arched window over the water', cap: 'Our work: porcelain tile in St. Pete Beach' },
   lvp: { ...PHOTOS[1], cap: 'Our work: LVP in St. Petersburg' },
   laminate: { ...PHOTOS[4], cap: 'Our work: laminate in Clearwater' },
+  // A stock photo, not one of our jobs, so it says so and stays out of PHOTOS and the Gallery.
+  wood: { file: 'images/wood-hero.webp', w: 1080, h: 770, alt: 'Stock photo of a room with wide, dark wood plank floors, a stone fireplace and exposed beams', cap: 'Stock photo' },
   commercial: { ...PHOTOS[2], cap: 'Our work: LVP in an Inverness office' }
 };
 const matPage = k => { const m = M[k]; return (TOP[k] ? photoHero(m.h, m.p, TOP[k], TOP[k].cap) : hero(k, m.h, m.p, k, m.room)) +
