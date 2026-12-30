@@ -241,7 +241,8 @@ const BIZ = {
 };
 const ld = (k, desc) => {
   const g = [k === 'home' ? BIZ : { '@type': 'HomeAndConstructionBusiness', '@id': BIZ['@id'], name: BIZ.name, telephone: E164, url: BASE, address: BIZ.address, image: BIZ.image }];
-  if (k === 'home') g.push({ '@type': 'WebSite', name: BIZ.name, url: BASE });
+  // Google reads the name it shows above search results from this. The home page is the only place it looks.
+  if (k === 'home') g.push({ '@type': 'WebSite', '@id': BASE + '#website', name: BIZ.name, alternateName: [BIZ.legalName, 'tampabayproflooring.com'], url: BASE, publisher: { '@id': BIZ['@id'] } });
   else g.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', BASE], [NAV.find(n => n[0] === k)[1], BASE + file(k)]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
   if (M[k] || k === 'commercial' || k === 'showers-backsplashes') g.push({ '@type': 'Service', serviceType: k === 'commercial' ? 'Commercial flooring installation' : k === 'showers-backsplashes' ? 'Shower tile and kitchen backsplash installation' : `${M[k].full || M[k].n} installation`, description: desc, url: BASE + file(k), provider: { '@id': BIZ['@id'] }, areaServed: Object.keys(AREAS).map(c => ({ '@type': 'AdministrativeArea', name: `${c} County, FL` })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': g });
