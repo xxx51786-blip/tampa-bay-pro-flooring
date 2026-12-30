@@ -186,7 +186,7 @@ const FAQS = {
 
 const P = {
   home: ['Flooring Installation in Tampa Bay | Tampa Bay Pro Flooring', 'Tile, LVP, laminate and wood floors, shower tile and kitchen backsplashes, installed by the owner around Tampa Bay. Free estimates: 727-275-0409.',
-    photoHero('New floors, installed by the owner', 'Tile, LVP, laminate and wood floors, plus shower tile and kitchen backsplashes, all around Tampa Bay.', PHOTOS[0], `Our work: ${PHOTOS[0].title.toLowerCase()} in ${PHOTOS[0].city}`) +
+    photoHero('New floors &amp; tile, installed by the owner', 'Tile, LVP, laminate and wood floors, plus shower tile and kitchen backsplashes, all around Tampa Bay.', PHOTOS[0], `Our work: ${PHOTOS[0].title.toLowerCase()} in ${PHOTOS[0].city}`) +
     `<section class="facts g" aria-label="About us in short"><div class="in"><div><b>15 years</b>of experience</div><div><b>Owner-installed</b>every floor</div><div><b>Insured</b>for your peace of mind</div><div><b>Free estimates</b>by call, text or form</div></div></section>
 ${roomvo('Try floors in your own room', 'Take a photo of your room and see how a new floor could look in it before you choose.')}
 <section style="padding-top:clamp(48px,6.5vw,92px)"><div class="g"><div class="in"><h2>Which floor are you after?</h2><p class="lead">Not sure yet? That’s fine. Tell us about the room and we’ll help you narrow it down.</p></div></div><div class="four">${Object.entries(M).map(([k, m]) => `<a href="${url(k)}">${sw(k)}<div class="cap"><h3>${m.full || m.n}</h3><p>${m.short}</p><b>${m.fit}</b></div></a>`).join('')}</div></section>
