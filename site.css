@@ -48,6 +48,9 @@ nav a[aria-current]{color:var(--rust);font-weight:700}
 .cap{padding:18px clamp(18px,2vw,30px) 28px;display:grid;gap:8px}
 .cap b{color:var(--rust);font-weight:600}
 @media(max-width:860px){.four{grid-template-columns:1fr 1fr}}@media(max-width:440px){.four .cap{padding-inline:18px 10px}.four p{font-size:16px}}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:36px}.duo>a{text-decoration:none}.duo>a:hover h3{text-decoration:underline;text-underline-offset:4px}.duo img{display:block;width:100%;height:clamp(170px,27vw,400px);object-fit:cover}
+@media(max-width:440px){.duo .cap{padding-inline:18px 10px}.duo p{font-size:16px}}
+.wall{align-items:center}.wall img{display:block;width:100%;height:auto;border-radius:8px}@media(min-width:801px){.flip img{order:2}}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:36px}
 @media(max-width:680px){.three{grid-template-columns:minmax(0,1fr)}.three .sw{height:210px}}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(32px,6vw,96px)}

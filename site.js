@@ -10,7 +10,8 @@ const FLOORS = {
   tile: { w: 92, l: 92, c: ['#e4e5df', '#d9dcd5', '#ebebe5', '#d3d8d2'], g: '#a3aeab' },
   lvp: { w: 50, l: 330, c: ['#b89f82', '#aa9174', '#c4ae92', '#b0997d'], g: '#83694f' },
   laminate: { w: 42, l: 270, c: ['#99938b', '#a8a29a', '#8b867f', '#a09a92'], g: '#66615b' },
-  wood: { w: 32, l: 220, c: ['#a9622f', '#b87038', '#985427', '#c27d43'], g: '#6d3817' }
+  wood: { w: 32, l: 220, c: ['#a9622f', '#b87038', '#985427', '#c27d43'], g: '#6d3817' },
+  wall: { w: 46, l: 116, c: ['#cfe3e1', '#bfd9d7', '#dcebe8', '#b3d0cf'], g: '#86a9a9', glaze: true } // showers and backsplashes
 };
 const rnd = s => { const x = Math.sin(s * 127.1 + 11.7) * 43758.5; return x - Math.floor(x) };
 const r1 = v => Math.round(v * 10) / 10, flat = (x, y) => r1(x) + ' ' + r1(y);
@@ -23,7 +24,7 @@ const piece = (m, tile, a, b, c, d, s, p, sw) => {
   return o;
 };
 const rows = (m, x0, x1, y0, y1, p, sw, offset) => {
-  const tile = m.w === m.l; let o = '';
+  const tile = m.w === m.l || m.glaze; let o = '';
   for (let i = 0, x = x0; x < x1; i++, x += m.w)
     for (let j = 0, y = y0 - (tile ? (offset && i % 2 ? m.l / 2 : 0) : rnd(i + 1) * m.l); y < y1; j++, y += m.l) {
       const a = Math.max(y0, y), b = Math.min(y1, y + m.l);
@@ -36,15 +37,16 @@ const herring = (m, w) => {
   for (let k = -14; k < 26; k++) for (let j = -5; j < 6; j++) {
     const x = k * w + j * L, y = k * w - j * L;
     if (x < -300 || x > 600 || y < -300 || y > 600) continue;
-    o += piece({ ...m }, false, x, x + w, y, y + L, k * 13 + j * 5 + 90, flat, 1.2);
-    o += `<g transform="translate(${x + w} ${y + w}) rotate(-90)">${piece(m, false, 0, w, 0, L, k * 17 + j * 3 + 40, flat, 1.2)}</g>`;
+    o += piece({ ...m }, m.glaze, x, x + w, y, y + L, k * 13 + j * 5 + 90, flat, 1.2);
+    o += `<g transform="translate(${x + w} ${y + w}) rotate(-90)">${piece(m, m.glaze, 0, w, 0, L, k * 17 + j * 3 + 40, flat, 1.2)}</g>`;
   }
   return `<g transform="rotate(45 200 160)">${o}</g>`;
 };
 $$('[data-sw]').forEach(e => {
   const [k, how] = e.dataset.sw.split(' '), m = FLOORS[k];
   const base = (q = m, off) => rows(q, -10, 410, -5, 330, flat, 1.3, off);
-  e.innerHTML = how === 'offset' ? base(m, true) : how === 'wide' ? base({ ...m, w: m.w * 1.7, l: 360 })
+  const wall = off => `<g transform="rotate(90 200 160)">${rows(m, 0, 400, -60, 380, flat, 1.3, off)}</g>`;
+  e.innerHTML = how === 'brick' ? wall(true) : how === 'stack' ? wall(false) : how === 'offset' ? base(m, true) : how === 'wide' ? base({ ...m, w: m.w * 1.7, l: 360 })
     : how === 'diagonal' ? `<g transform="rotate(45 200 160)">${rows(m, -120, 520, -160, 480, flat, 1.3)}</g>`
     : how === 'herringbone' ? herring(m, 34) : base();
 });
@@ -120,7 +122,7 @@ if (form) {
       const r = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: AbortSignal.timeout(15000),
         body: JSON.stringify({ access_key: FORM_KEY, subject: `Free estimate request: ${v('fname')}, ${v('fcity')}`, from_name: 'Website estimate form', botcheck: v('website'),
-          Name: v('fname'), Phone: v('fphone'), City: v('fcity'), Floor: form.elements.floor.value, 'Rough size': v('fsize') || 'Not given', Photos: shots.files.length ? `${shots.files.length} chosen, asked to text them` : 'None' })
+          Name: v('fname'), Phone: v('fphone'), City: v('fcity'), Project: form.elements.floor.value, 'Rough size': v('fsize') || 'Not given', Photos: shots.files.length ? `${shots.files.length} chosen, asked to text them` : 'None' })
       });
       return r.ok && (await r.json()).success === true;
     } catch { return false }
@@ -137,7 +139,7 @@ if (form) {
       if (ok) { $('#ready').hidden = true; $('#thanks').hidden = false; $('#sendpics').hidden = !n; form.reset(); $('#shots').replaceChildren(); return reveal() }
       $('#onemore').textContent = 'That didn’t go through. Please send it this way';
     }
-    const msg = `Hi, I'd like a free flooring estimate.\nName: ${v('fname')}\nPhone: ${v('fphone')}\nCity: ${v('fcity')}\nFloor: ${form.elements.floor.value}${v('fsize') && '\nRough size: ' + v('fsize')}`;
+    const msg = `Hi, I'd like a free estimate.\nName: ${v('fname')}\nPhone: ${v('fphone')}\nCity: ${v('fcity')}\nProject: ${form.elements.floor.value}${v('fsize') && '\nRough size: ' + v('fsize')}`;
     $('#msg').textContent = msg;
     $('#addp').hidden = !n; $('#addp').textContent = `Please add your ${n === 1 ? 'photo' : n + ' photos'} to the message before you send it.`;
     $('#bysms').href = `sms:${PHONE}?&body=${encodeURIComponent(msg)}`;
